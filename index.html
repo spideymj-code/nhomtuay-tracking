@@ -949,7 +949,17 @@ a { color: inherit; }
 }
 .announcement-hide-week input { accent-color: var(--primary-color); width: 16px; height: 16px; }
 body.announcement-locked { overflow: hidden; }
-
+  
+.line-guide-image {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  margin: 16px auto 0;
+  border-radius: 12px;
+  object-fit: contain;
+}
+  
 </style>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -1008,12 +1018,22 @@ body.announcement-locked { overflow: hidden; }
 
 <div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
   <strong>🔔 รับแจ้งเตือนคำสั่งซื้อผ่าน LINE</strong>
-  <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ</p>
-  <button id="lineLinkBtn" type="button" onclick="linkLineAccount()" style="border:0;border-radius:12px;padding:11px 16px;background:#06C755;color:white;font-family:inherit;font-weight:600;cursor:pointer;">เชื่อมต่อ LINE</button>
-  <div id="lineLinkStatus" style="font-size:13px;margin-top:8px;color:var(--text-muted);"></div>
-</div>
-<div id="result"></div>
 
+  <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
+    เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ
+  </p>
+
+  <button id="lineLinkBtn" type="button" onclick="linkLineAccount()" style="border:0;border-radius:12px;padding:11px 16px;background:#06C755;color:white;font-family:inherit;font-weight:600;cursor:pointer;">
+    เชื่อมต่อ LINE
+  </button>
+
+  <img
+    src="https://i.postimg.cc/fLxCRL44/isha.png"
+    alt="วิธีเชื่อมต่อ LINE"
+    class="line-guide-image"
+  >
+
+  <div id="lineLinkStatus" style="font-size:13px;margin-top:8px;color:var(--text-muted);"></div>
 </div>
 
 <div class="batch-section">
