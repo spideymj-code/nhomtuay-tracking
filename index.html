@@ -1415,25 +1415,60 @@ const LIFF_ID = "2013070461-UDBqJfDy";
 let adminSession = sessionStorage.getItem("nhomtuayAdminSession") || "";
 let adminOrderCache = [];
 async function linePost(payload) {
-  const response = await fetch(WEB_APP_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) });
-  return await response.json();
-}
-async function linkLineAccount() {
-  const status = document.getElementById("lineLinkStatus");
-  const btn = document.getElementById("lineLinkBtn");
-  try {
-    btn.disabled = true; status.textContent = "กำลังเชื่อมต่อ LINE...";
-    await liff.init({ liffId: LIFF_ID });
-    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
-    const phone = prompt("กรุณากรอกเบอร์โทรศัพท์ที่ใช้สั่งซื้อ (เช่น 08xxxxxxxx)");
-    if (!phone) { status.textContent = "ยกเลิกการเชื่อมต่อแล้ว"; return; }
-    const idToken = liff.getIDToken();
-    if (!idToken) throw new Error("ไม่สามารถยืนยันบัญชี LINE ได้ กรุณาเปิดผ่าน LINE อีกครั้ง");
-    const result = await linePost({ action:"linkAccount", phone, idToken });
-    if (!result.success) throw new Error(result.message || "เชื่อมต่อไม่สำเร็จ");
-    status.textContent = "เชื่อมต่อ LINE เรียบร้อยแล้วค่ะ หากมีหลายออเดอร์ที่ใช้เบอร์นี้ ระบบจะเชื่อมให้ทั้งหมด";
-  } catch (e) { status.textContent = e.message || "เกิดข้อผิดพลาด กรุณาลองใหม่"; }
-  finally { btn.disabled = false; }
+  let endpoint;
+  let body = {};
+
+  switch (payload.action) {
+    case "linkAccount":
+      endpoint = "/api/link";
+      body = {
+        phone: payload.phone,
+        idToken: payload.idToken
+      };
+      break;
+
+    case "adminLogin":
+      endpoint = "/api/admin/login";
+      body = {
+        password: payload.password
+      };
+      break;
+
+    case "adminListOrders":
+      endpoint = "/api/admin/orders";
+      body = {
+        token: payload.token
+      };
+      break;
+
+    case "adminSend":
+      endpoint = "/api/admin/send";
+      body = {
+        token: payload.token,
+        orderIds: payload.orderIds,
+        message: payload.message
+      };
+      break;
+
+    default:
+      throw new Error("ไม่พบคำสั่งที่ร้องขอ");
+  }
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(body)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.success === false) {
+    throw new Error(result.message || "ทำรายการไม่สำเร็จ");
+  }
+
+  return result;
 }
 function toggleAdminPanel(){ const p=document.getElementById('adminPanel'); p.hidden=!p.hidden; }
 async function adminLogin(){
