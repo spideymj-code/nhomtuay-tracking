@@ -952,6 +952,7 @@ body.announcement-locked { overflow: hidden; }
 
 </style>
 
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 </head>
 
 
@@ -1005,6 +1006,12 @@ body.announcement-locked { overflow: hidden; }
   <div id="historyList" style="display:inline-flex; gap:5px;"></div>
 </div>
 
+<div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
+  <strong>🔔 รับแจ้งเตือนคำสั่งซื้อผ่าน LINE</strong>
+  <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ</p>
+  <button id="lineLinkBtn" type="button" onclick="linkLineAccount()" style="border:0;border-radius:12px;padding:11px 16px;background:#06C755;color:white;font-family:inherit;font-weight:600;cursor:pointer;">เชื่อมต่อ LINE</button>
+  <div id="lineLinkStatus" style="font-size:13px;margin-top:8px;color:var(--text-muted);"></div>
+</div>
 <div id="result"></div>
 
 </div>
@@ -1033,6 +1040,46 @@ body.announcement-locked { overflow: hidden; }
 </div>
 
 <div class="footer-section">
+  <div style="margin:10px 0 18px;text-align:center;">
+    <button type="button" onclick="toggleAdminPanel()" style="border:1px solid var(--border-color);background:#fff8f7;color:var(--text-muted);border-radius:10px;padding:8px 14px;font-family:inherit;cursor:pointer;">สำหรับแอดมิน</button>
+  </div>
+  <section id="adminPanel" hidden style="text-align:left;background:#fff8f7;border:1px solid var(--border-color);border-radius:16px;padding:16px;margin-bottom:18px;">
+    <h3 style="margin-bottom:10px;">ส่งแจ้งเตือน LINE</h3>
+    <div id="adminLoginBox">
+      <input id="adminPassword" type="password" placeholder="รหัสผ่านแอดมิน" style="width:100%;padding:12px;border:1px solid var(--border-color);border-radius:10px;font:inherit;margin-bottom:8px;">
+      <button onclick="adminLogin()" style="padding:10px 16px;border:0;border-radius:10px;background:var(--primary-color);color:white;font:inherit;cursor:pointer;">เข้าสู่ระบบ</button>
+    </div>
+    <div id="adminWorkBox" hidden>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input id="adminFilter" placeholder="ค้นหาเลขออเดอร์ / เบอร์โทร" style="flex:1;min-width:180px;padding:10px;border:1px solid var(--border-color);border-radius:10px;font:inherit;">
+        <button onclick="loadAdminOrders()" style="padding:10px 14px;border:0;border-radius:10px;background:var(--primary-color);color:white;font:inherit;">โหลดรายการ</button>
+      </div>
+      <div id="adminOrders" style="max-height:320px;overflow:auto;font-size:13px;"></div>
+      <label style="display:block;margin-top:12px;font-weight:600;">ข้อความสำเร็จรูป</label>
+      <select id="adminTemplate" onchange="applyAdminTemplate()" style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:10px;font:inherit;margin-top:6px;">
+        <option value="arrived">📦 สินค้าถึงไทยแล้ว</option>
+        <option value="packed">🎀 แพ็กสินค้าเรียบร้อย</option>
+        <option value="shipped">🚚 จัดส่งแล้ว</option>
+        <option value="delay">⏳ แจ้งความล่าช้า</option>
+        <option value="custom">✏️ เขียนข้อความเอง</option>
+      </select>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:8px;line-height:1.8;">ตัวแปรที่ใช้ได้: <code>{orderid}</code> <code>{account}</code> <code>{order}</code> <code>{status}</code> <code>{tracking}</code> <code>{batch}</code></div>
+      <textarea id="adminMessage" rows="5" oninput="updateAdminPreview()" placeholder="พิมพ์ข้อความแจ้งเตือนที่ต้องการส่ง" style="width:100%;padding:10px;border:1px solid var(--border-color);border-radius:10px;font:inherit;margin-top:10px;"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" onclick="saveAdminTemplate()" style="padding:9px 12px;border:1px solid var(--border-color);border-radius:10px;background:white;font:inherit;cursor:pointer;">บันทึก Template ของฉัน</button>
+        <button type="button" onclick="updateAdminPreview()" style="padding:9px 12px;border:1px solid var(--border-color);border-radius:10px;background:white;font:inherit;cursor:pointer;">ดูตัวอย่าง</button>
+      </div>
+      <div style="margin-top:10px;padding:12px;background:white;border:1px solid var(--border-color);border-radius:10px;">
+        <strong style="font-size:13px;">ตัวอย่างข้อความหลังแทนข้อมูล</strong>
+        <pre id="adminPreview" style="white-space:pre-wrap;font:inherit;font-size:13px;margin-top:8px;color:var(--text-main);">เลือกออเดอร์และข้อความเพื่อดูตัวอย่าง</pre>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button onclick="sendAdminLine()" style="padding:10px 14px;border:0;border-radius:10px;background:#06C755;color:white;font:inherit;cursor:pointer;">ส่งให้รายการที่เลือก</button>
+        <button onclick="adminLogout()" style="padding:10px 14px;border:1px solid var(--border-color);border-radius:10px;background:white;font:inherit;cursor:pointer;">ออกจากระบบ</button>
+      </div>
+      <div id="adminStatus" style="font-size:13px;margin-top:8px;"></div>
+    </div>
+  </section>
   <div class="footer-title">💬 พบปัญหาหรือต้องการเปลี่ยนที่อยู่?</div>
   <div class="contact-buttons">
     <a href="https://x.com/nhommtuay" target="_blank" class="btn-contact btn-x">
@@ -1056,6 +1103,7 @@ body.announcement-locked { overflow: hidden; }
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyHPz7y01sjBTy3bwGCRL89v-cRe7jen6ouu2txA5pVXklpkkHIsOZaeiHLoSfJKhLn/exec";
 
 window.onload = function() {
+  if(document.getElementById('adminTemplate')) applyAdminTemplate();
   const hideUntil = Number(localStorage.getItem("hideShopAnnouncementUntil") || 0);
   const hideForSession = sessionStorage.getItem("shopAnnouncementClosed") === "1";
   if (Date.now() < hideUntil || hideForSession) {
@@ -1360,6 +1408,105 @@ function showData(data) {
     </div>
   `;
 }
+
+
+// ===== LINE linking + admin notification =====
+const LIFF_ID = "2013070461-UDBqJfDy";
+let adminSession = sessionStorage.getItem("nhomtuayAdminSession") || "";
+let adminOrderCache = [];
+async function linePost(payload) {
+  const response = await fetch(WEB_APP_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) });
+  return await response.json();
+}
+async function linkLineAccount() {
+  const status = document.getElementById("lineLinkStatus");
+  const btn = document.getElementById("lineLinkBtn");
+  try {
+    btn.disabled = true; status.textContent = "กำลังเชื่อมต่อ LINE...";
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const phone = prompt("กรุณากรอกเบอร์โทรศัพท์ที่ใช้สั่งซื้อ (เช่น 08xxxxxxxx)");
+    if (!phone) { status.textContent = "ยกเลิกการเชื่อมต่อแล้ว"; return; }
+    const idToken = liff.getIDToken();
+    if (!idToken) throw new Error("ไม่สามารถยืนยันบัญชี LINE ได้ กรุณาเปิดผ่าน LINE อีกครั้ง");
+    const result = await linePost({ action:"linkAccount", phone, idToken });
+    if (!result.success) throw new Error(result.message || "เชื่อมต่อไม่สำเร็จ");
+    status.textContent = "เชื่อมต่อ LINE เรียบร้อยแล้วค่ะ หากมีหลายออเดอร์ที่ใช้เบอร์นี้ ระบบจะเชื่อมให้ทั้งหมด";
+  } catch (e) { status.textContent = e.message || "เกิดข้อผิดพลาด กรุณาลองใหม่"; }
+  finally { btn.disabled = false; }
+}
+function toggleAdminPanel(){ const p=document.getElementById('adminPanel'); p.hidden=!p.hidden; }
+async function adminLogin(){
+  const password=document.getElementById('adminPassword').value;
+  const status=document.getElementById('adminStatus');
+  try { const r=await linePost({action:'adminLogin',password}); if(!r.success) throw new Error(r.message||'เข้าสู่ระบบไม่สำเร็จ'); adminSession=r.token; sessionStorage.setItem('nhomtuayAdminSession',adminSession); document.getElementById('adminLoginBox').hidden=true; document.getElementById('adminWorkBox').hidden=false; await loadAdminOrders(); }
+  catch(e){ status.textContent=e.message; }
+}
+async function loadAdminOrders(){
+  const box=document.getElementById('adminOrders'); box.textContent='กำลังโหลด...';
+  try { const r=await linePost({action:'adminListOrders',token:adminSession}); if(!r.success) throw new Error(r.message||'โหลดรายการไม่สำเร็จ'); adminOrderCache=r.data||[]; renderAdminOrders(); }
+  catch(e){ box.textContent=e.message; if(/session|เข้าสู่ระบบ/i.test(e.message)) adminLogout(); }
+}
+function renderAdminOrders(){
+  const q=(document.getElementById('adminFilter').value||'').toLowerCase();
+  const rows=adminOrderCache.filter(x=>(String(x.orderid)+String(x.phone)+String(x.account)).toLowerCase().includes(q));
+  const box=document.getElementById('adminOrders'); box.replaceChildren();
+  if(!rows.length){box.textContent='ไม่พบรายการ';return;}
+  rows.forEach(x=>{const label=document.createElement('label'); label.style.cssText='display:flex;gap:8px;padding:9px;border-bottom:1px solid #f0dbdf;align-items:flex-start;'; const cb=document.createElement('input');cb.type='checkbox';cb.value=x.orderid;cb.disabled=!x.lineLinked;cb.className='admin-order-check';cb.addEventListener('change',updateAdminPreview); const t=document.createElement('span');t.textContent=`${x.orderid} · ${x.account} · ${x.status} · ${x.lineLinked?'เชื่อม LINE แล้ว':'ยังไม่เชื่อม LINE'}${x.notified?' · เคยแจ้งแล้ว':''}`; label.append(cb,t);box.append(label);});
+}
+document.addEventListener('input',e=>{if(e.target.id==='adminFilter')renderAdminOrders();});
+const DEFAULT_LINE_TEMPLATES = {
+  arrived: 'สวัสดีค่ะ 🩷\nอัปเดตคำสั่งซื้อ #{orderid}\nสถานะ: {status}\nรอบขนส่ง: {batch}\nขอบคุณที่รอคอยนะคะ',
+  packed: 'สวัสดีค่ะ 🩷\nออเดอร์ #{orderid} แพ็กสินค้าเรียบร้อยแล้วค่ะ\nสถานะ: {status}\nสามารถติดตามความคืบหน้าได้ที่หน้า Tracking นะคะ',
+  shipped: 'สวัสดีค่ะ 🩷\nจัดส่งคำสั่งซื้อ #{orderid} เรียบร้อยแล้วค่ะ\nเลขพัสดุ: {tracking}\nขอบคุณที่อุดหนุนร้านหนมนะคะ',
+  delay: 'สวัสดีค่ะ 🩷\nขอแจ้งอัปเดตคำสั่งซื้อ #{orderid}\nสถานะปัจจุบัน: {status}\nทางร้านกำลังติดตามสินค้าให้อย่างใกล้ชิด ต้องขออภัยที่ให้รอนะคะ',
+  custom: ''
+};
+function selectedAdminOrders(){
+  const ids=[...document.querySelectorAll('.admin-order-check:checked')].map(x=>x.value);
+  return adminOrderCache.filter(x=>ids.includes(String(x.orderid)));
+}
+function applyAdminTemplate(){
+  const key=document.getElementById('adminTemplate').value;
+  const saved=JSON.parse(localStorage.getItem('nhomtuayLineTemplates')||'{}');
+  document.getElementById('adminMessage').value=saved[key]||DEFAULT_LINE_TEMPLATES[key]||'';
+  updateAdminPreview();
+}
+function saveAdminTemplate(){
+  const key=document.getElementById('adminTemplate').value;
+  if(key==='custom'){alert('กรุณาเลือก Template ที่ต้องการบันทึกแทน หรือเลือกข้อความสำเร็จรูปช่องอื่นค่ะ');return;}
+  const saved=JSON.parse(localStorage.getItem('nhomtuayLineTemplates')||'{}');
+  saved[key]=document.getElementById('adminMessage').value;
+  localStorage.setItem('nhomtuayLineTemplates',JSON.stringify(saved));
+  document.getElementById('adminStatus').textContent='บันทึกข้อความสำเร็จรูปไว้ในเบราว์เซอร์นี้แล้วค่ะ';
+}
+function makeAdminPreview(template, orders){
+  if(!orders.length)return template+'\n\n(เลือกออเดอร์เพื่อดูข้อมูลตัวอย่าง)';
+  const fields=['orderid','account','order','status','tracking','batch'];
+  fields.forEach(key=>{
+    const vals=orders.map(o=>String(o[key]||'').trim()).filter(v=>v&&v!=='-');
+    const value=vals.length?vals.join('\n'):'รออัปเดต';
+    template=template.replace(new RegExp('\\{'+key+'\\}','gi'),value);
+  });
+  return template;
+}
+function updateAdminPreview(){
+  const template=document.getElementById('adminMessage').value;
+  document.getElementById('adminPreview').textContent=makeAdminPreview(template,selectedAdminOrders());
+}
+async function sendAdminLine(){
+  const ids=[...document.querySelectorAll('.admin-order-check:checked')].map(x=>x.value);
+  const message=document.getElementById('adminMessage').value.trim();
+  const status=document.getElementById('adminStatus');
+  if(!ids.length){status.textContent='กรุณาเลือกรายการที่ต้องการส่ง';return;}
+  if(!message){status.textContent='กรุณาเลือกหรือพิมพ์ข้อความก่อนส่ง';return;}
+  updateAdminPreview();
+  if(!confirm('ตรวจสอบตัวอย่างข้อความแล้ว ยืนยันส่ง LINE ให้ '+ids.length+' ออเดอร์ที่เลือกหรือไม่? ระบบจะรวมออเดอร์ของ LINE บัญชีเดียวกันเป็นข้อความเดียว'))return;
+  status.textContent='กำลังส่งข้อความ...';
+  try{const r=await linePost({action:'adminSend',token:adminSession,orderIds:ids,message});if(!r.success)throw new Error(r.message||'ส่งไม่สำเร็จ');status.textContent='ส่งสำเร็จ '+r.sent+' บัญชี LINE';await loadAdminOrders();}
+  catch(e){status.textContent=e.message;}
+}
+function adminLogout(){adminSession='';sessionStorage.removeItem('nhomtuayAdminSession');document.getElementById('adminLoginBox').hidden=false;document.getElementById('adminWorkBox').hidden=true;document.getElementById('adminPassword').value='';}
 
 </script>
 </body>
