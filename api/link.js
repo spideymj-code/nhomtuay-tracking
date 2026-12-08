@@ -25,7 +25,7 @@ export default async function handler(req, res) {
       throw new Error("Server environment is incomplete");
     }
 
-    // Verify LINE ID token
+    // ตรวจสอบ LINE ID Token
     const verifyResponse = await fetch(
       "https://api.line.me/oauth2/v2.1/verify",
       {
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
           "Content-Type": "application/x-www-form-urlencoded"
         },
         body: new URLSearchParams({
-          id_token: idToken,
+          id_token: String(idToken),
           client_id: channelId
         })
       }
@@ -49,7 +49,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // Send verified LINE ID to Google Apps Script
+    // ส่งข้อมูลไป Google Apps Script
     const gasResponse = await fetch(gasUrl, {
       method: "POST",
       headers: {
@@ -59,13 +59,16 @@ export default async function handler(req, res) {
         action: "linkAccount",
         secret: gasSecret,
         phone: String(phone),
-        lineUserId: verified.sub
+        lineUserId: verified.sub,
+        idToken: String(idToken)
       })
     });
 
     const result = await gasResponse.json();
 
-    return res.status(gasResponse.ok ? 200 : 502).json(result);
+    return res
+      .status(gasResponse.ok && result.success !== false ? 200 : 400)
+      .json(result);
 
   } catch (error) {
     console.error("LINE linking error:", error);
