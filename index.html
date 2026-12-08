@@ -107,35 +107,6 @@ a { color: inherit; }
   object-fit: cover;
 }
 
-/* --- กล่องประกาศ --- */
-.announce-box {
-  background: var(--blue-light);
-  border: 1.5px dashed var(--blue-dark);
-  padding: 18px 22px;
-  border-radius: var(--radius-md);
-  margin-bottom: 26px;
-  display: none;
-  line-height: 1.6;
-}
-
-.announce-title {
-  font-size: 14px;
-  font-weight: 700;
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--blue-dark);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-#announceText {
-  font-size: 14px;
-  color: var(--text-main);
-  opacity: 0.85;
-}
-
 .eyebrow {
   text-align: center;
   font-size: 12px;
@@ -1007,11 +978,6 @@ body.announcement-locked { overflow: hidden; }
   <img src="https://drive.google.com/thumbnail?id=1SjUczMQQtUKvBlK_0h5I5bFKZHSA7KV_&sz=w1200" alt="Shop Banner" class="banner-img">
 </div>
 
-<div id="announceBox" class="announce-box">
-  <div class="announce-title">📢 ประกาศจากทางร้าน</div>
-  <div id="announceText">กำลังโหลดประกาศ...</div>
-</div>
-
 <div class="eyebrow">Order Tracking</div>
 <div class="title">
 เช็คสถานะคำสั่งซื้อ
@@ -1126,16 +1092,12 @@ async function loadAnnouncement() {
     let res = await fetch(`${WEB_APP_URL}?action=announcement`);
     let json = await res.json();
     if (json.success && json.data && json.data.trim() !== "") {
-      document.getElementById("announceText").innerText = json.data;
       document.getElementById("announcementModalMessage").innerText = json.data;
-      document.getElementById("announceBox").style.display = "block";
     } else {
-      document.getElementById("announceBox").style.display = "none";
       document.getElementById("announcementModalMessage").innerText =
         "ขณะนี้ไม่มีประกาศเพิ่มเติมจากทางร้านค่ะ";
     }
   } catch (e) {
-    document.getElementById("announceBox").style.display = "none";
     document.getElementById("announcementModalMessage").innerText =
       "ไม่สามารถโหลดประกาศได้ในขณะนี้ กรุณาลองใหม่อีกครั้งภายหลังค่ะ";
   }
