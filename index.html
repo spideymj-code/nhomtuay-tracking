@@ -907,11 +907,97 @@ a { color: inherit; }
 
 .shop-policy strong { color: var(--primary-hover); }
 
+
+/* --- Announcement popup --- */
+.announcement-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(61, 34, 38, 0.58);
+  backdrop-filter: blur(4px);
+}
+.announcement-modal[hidden] { display: none; }
+.announcement-modal-dialog {
+  width: min(100%, 520px);
+  max-height: min(80vh, 680px);
+  overflow-y: auto;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+  padding: 28px 26px 24px;
+  text-align: center;
+}
+.announcement-modal-title {
+  color: var(--primary-color);
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.announcement-modal-message {
+  color: var(--text-main);
+  font-size: 14px;
+  line-height: 1.85;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px 18px;
+  background: var(--blue-light);
+  border: 1.5px dashed var(--blue-dark);
+  border-radius: var(--radius-md);
+}
+.announcement-modal-dialog { position: relative; padding-top: 34px; }
+.announcement-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+.announcement-close:hover { background: var(--blue-light); color: var(--primary-color); }
+.announcement-hide-week {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  color: var(--text-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.announcement-hide-week input { accent-color: var(--primary-color); width: 16px; height: 16px; }
+body.announcement-locked { overflow: hidden; }
+
 </style>
 
 </head>
 
+
 <body>
+<div id="announcementModal" class="announcement-modal" role="dialog"
+     aria-modal="true" aria-labelledby="announcementModalTitle">
+  <div class="announcement-modal-dialog">
+    <button class="announcement-close" type="button" aria-label="ปิดประกาศ" onclick="closeAnnouncement()" title="ปิด">×</button>
+    <div id="announcementModalTitle" class="announcement-modal-title">📢 ประกาศจากทางร้าน</div>
+    <div id="announcementModalMessage" class="announcement-modal-message">กำลังโหลดประกาศจากทางร้าน...</div>
+    <label class="announcement-hide-week">
+      <input id="hideAnnouncementWeek" type="checkbox">
+      ไม่ต้องแสดงประกาศนี้อีก 7 วัน
+    </label>
+  </div>
+</div>
+
 
 <div class="container">
 
@@ -1004,10 +1090,30 @@ a { color: inherit; }
 const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyHPz7y01sjBTy3bwGCRL89v-cRe7jen6ouu2txA5pVXklpkkHIsOZaeiHLoSfJKhLn/exec";
 
 window.onload = function() {
+  const hideUntil = Number(localStorage.getItem("hideShopAnnouncementUntil") || 0);
+  const hideForSession = sessionStorage.getItem("shopAnnouncementClosed") === "1";
+  if (Date.now() < hideUntil || hideForSession) {
+    document.getElementById("announcementModal").hidden = true;
+  } else {
+    document.getElementById("announcementModal").hidden = false;
+    document.body.classList.add("announcement-locked");
+  }
+
   loadAnnouncement();
   loadShippingBatches();
   showSearchHistory();
 };
+
+function closeAnnouncement() {
+  const hideForWeek = document.getElementById("hideAnnouncementWeek").checked;
+  if (hideForWeek) {
+    localStorage.setItem("hideShopAnnouncementUntil", String(Date.now() + 7 * 24 * 60 * 60 * 1000));
+  } else {
+    sessionStorage.setItem("shopAnnouncementClosed", "1");
+  }
+  document.getElementById("announcementModal").hidden = true;
+  document.body.classList.remove("announcement-locked");
+}
 
 function handleKeyPress(e) {
   if (e.key === 'Enter') {
@@ -1021,12 +1127,17 @@ async function loadAnnouncement() {
     let json = await res.json();
     if (json.success && json.data && json.data.trim() !== "") {
       document.getElementById("announceText").innerText = json.data;
+      document.getElementById("announcementModalMessage").innerText = json.data;
       document.getElementById("announceBox").style.display = "block";
     } else {
       document.getElementById("announceBox").style.display = "none";
+      document.getElementById("announcementModalMessage").innerText =
+        "ขณะนี้ไม่มีประกาศเพิ่มเติมจากทางร้านค่ะ";
     }
   } catch (e) {
     document.getElementById("announceBox").style.display = "none";
+    document.getElementById("announcementModalMessage").innerText =
+      "ไม่สามารถโหลดประกาศได้ในขณะนี้ กรุณาลองใหม่อีกครั้งภายหลังค่ะ";
   }
 }
 
