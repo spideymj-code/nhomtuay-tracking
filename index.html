@@ -1,4 +1,6 @@
-<!DOCTYPE html>
+<!DOCTประกาศสำคัญ
+
+สำหรับออเดอร์ตั้งแต่วันที่ 1 ธันวาคม 2569 เป็นต้นไปYPE html>
 <html lang="th">
 <head>
 
@@ -959,6 +961,39 @@ body.announcement-locked { overflow: hidden; }
   border-radius: 12px;
   object-fit: contain;
 }
+.line-important-notice {
+  margin: 14px 0;
+  padding: 14px 16px;
+  background: #fff0f3;
+  border: 1px solid #f2c5d0;
+  border-left: 5px solid #d96b89;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.line-notice-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #a83255;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 7px;
+}
+
+.line-notice-content {
+  color: #713849;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.line-notice-content strong {
+  display: block;
+  color: #a83255;
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: 2px;
+}
   
 </style>
 
@@ -1022,6 +1057,18 @@ body.announcement-locked { overflow: hidden; }
 
 <div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
   <strong>🔔 รับแจ้งเตือนคำสั่งซื้อผ่าน LINE</strong>
+
+  <!-- ประกาศสำคัญ -->
+  <div class="line-important-notice">
+    <div class="line-notice-title">
+      <span>📢</span>
+      ประกาศสำคัญ
+    </div>
+    <div class="line-notice-content">
+      สำหรับออเดอร์ตั้งแต่วันที่
+      <strong>1 ธันวาคม 2569 เป็นต้นไป</strong>
+    </div>
+  </div>
 
   <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
     เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ
