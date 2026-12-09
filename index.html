@@ -994,6 +994,18 @@ body.announcement-locked { overflow: hidden; }
   font-weight: 800;
   margin-top: 2px;
 }
+.line-notice-title span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #a83255;
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
   
 </style>
 
@@ -1054,22 +1066,22 @@ body.announcement-locked { overflow: hidden; }
 <div id="result"></div>
 
 <div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
-
-<div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
   <strong>🔔 รับแจ้งเตือนคำสั่งซื้อผ่าน LINE</strong>
 
-  <!-- ประกาศสำคัญ -->
-  <div class="line-important-notice">
-    <div class="line-notice-title">
-      <span>📢</span>
-      ประกาศสำคัญ
-    </div>
-    <div class="line-notice-content">
-      สำหรับออเดอร์ตั้งแต่วันที่
-      <strong>1 ธันวาคม 2569 เป็นต้นไป</strong>
-    </div>
+<!-- วางประกาศตรงนี้ -->
+<div class="line-important-notice">
+  <div class="line-notice-title">
+    <span>ⓘ</span> ประกาศสำคัญ
   </div>
+  <div class="line-notice-date">
+    สำหรับออเดอร์ตั้งแต่วันที่ 1 ธันวาคม 2569 เป็นต้นไป
+  </div>
+  <div class="line-notice-detail">
+    กรุณาเชื่อมต่อบัญชี LINE เพื่อรับการแจ้งเตือนสถานะคำสั่งซื้อ
+  </div>
+</div>
 
+  <!-- ข้อความเดิม คงไว้ -->
   <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
     เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ
   </p>
