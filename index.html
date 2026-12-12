@@ -1,6 +1,4 @@
-<!DOCTประกาศสำคัญ
-
-สำหรับออเดอร์ตั้งแต่วันที่ 1 ธันวาคม 2569 เป็นต้นไปYPE html>
+<!DOCTYPE html>
 <html lang="th">
 <head>
 
@@ -951,59 +949,7 @@ a { color: inherit; }
 }
 .announcement-hide-week input { accent-color: var(--primary-color); width: 16px; height: 16px; }
 body.announcement-locked { overflow: hidden; }
-  
-.line-guide-image {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  height: auto;
-  margin: 16px auto 0;
-  border-radius: 12px;
-  object-fit: contain;
-}
-.line-important-notice {
-  margin: 14px 0;
-  padding: 14px 16px;
-  background: #fff0f3;
-  border: 1px solid #f2c5d0;
-  border-left: 5px solid #d96b89;
-  border-radius: 12px;
-  text-align: left;
-}
 
-.line-notice-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #a83255;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.5;
-  margin-bottom: 7px;
-}
-
-.line-notice-content {
-  color: #713849;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.line-notice-content strong {
-  display: block;
-  color: #a83255;
-  font-size: 17px;
-  font-weight: 800;
-  margin-top: 2px;
-}
-.line-notice-title span {
-  display: inline-block;
-  flex: 0 0 auto;
-  color: #a83255;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-}
-  
 </style>
 
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -1060,40 +1006,14 @@ body.announcement-locked { overflow: hidden; }
   <div id="historyList" style="display:inline-flex; gap:5px;"></div>
 </div>
 
-<div id="result"></div>
-
 <div class="line-link-card" style="margin:18px 0;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:#fff8f7;text-align:left;">
   <strong>🔔 รับแจ้งเตือนคำสั่งซื้อผ่าน LINE</strong>
-
-<!-- วางประกาศตรงนี้ -->
-<div class="line-important-notice">
-  <div class="line-notice-title">
-    <span>ⓘ</span> ประกาศสำคัญ
-  </div>
-  <div class="line-notice-date">
-    สำหรับออเดอร์ตั้งแต่วันที่ 1 ธันวาคม 2569 เป็นต้นไป
-  </div>
-  <div class="line-notice-detail">
-    สามารถเชื่อมต่อบัญชี LINE เพื่อรับการแจ้งเตือน (ขณะนี้อยู่ในช่วงทดลองใช้)
-  </div>
-</div>
-
-  <!-- ข้อความเดิม คงไว้ -->
-  <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">
-    เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ
-  </p>
-
-  <button id="lineLinkBtn" type="button" onclick="linkLineAccount()" style="border:0;border-radius:12px;padding:11px 16px;background:#06C755;color:white;font-family:inherit;font-weight:600;cursor:pointer;">
-    เชื่อมต่อ LINE
-  </button>
-
-  <img
-    src="https://i.postimg.cc/fLxCRL44/isha.png"
-    alt="วิธีเชื่อมต่อ LINE"
-    class="line-guide-image"
-  >
-
+  <p style="font-size:13px;color:var(--text-muted);margin:6px 0 12px;">เชื่อมบัญชีด้วยเบอร์โทรศัพท์ที่ใช้สั่งซื้อ เพียงครั้งเดียว หากมีหลายออเดอร์จะเชื่อมให้ทั้งหมดค่ะ</p>
+  <button id="lineLinkBtn" type="button" onclick="linkLineAccount()" style="border:0;border-radius:12px;padding:11px 16px;background:#06C755;color:white;font-family:inherit;font-weight:600;cursor:pointer;">เชื่อมต่อ LINE</button>
   <div id="lineLinkStatus" style="font-size:13px;margin-top:8px;color:var(--text-muted);"></div>
+</div>
+<div id="result"></div>
+
 </div>
 
 <div class="batch-section">
@@ -1196,11 +1116,6 @@ window.onload = function() {
   loadAnnouncement();
   loadShippingBatches();
   showSearchHistory();
-
-  // หากกลับมาจาก LIFF URL เพื่อเชื่อมต่อ LINE ให้เริ่มขั้นตอนเชื่อมต่ออัตโนมัติ
-  if (new URLSearchParams(window.location.search).get("lineConnect") === "1") {
-    setTimeout(function() { linkLineAccount(); }, 0);
-  }
 };
 
 function closeAnnouncement() {
@@ -1499,204 +1414,47 @@ function showData(data) {
 const LIFF_ID = "2013070461-UDBqJfDy";
 let adminSession = sessionStorage.getItem("nhomtuayAdminSession") || "";
 let adminOrderCache = [];
-
 async function linePost(payload) {
-  let endpoint;
-  let body = {};
-
-  switch (payload.action) {
-    case "linkAccount":
-      endpoint = "/api/link";
-      body = {
-        phone: payload.phone,
-        idToken: payload.idToken
-      };
-      break;
-
-    case "adminLogin":
-      endpoint = "/api/admin/login";
-      body = {
-        password: payload.password
-      };
-      break;
-
-    case "adminListOrders":
-      endpoint = "/api/admin/orders";
-      body = {
-        token: payload.token
-      };
-      break;
-
-    case "adminSend":
-      endpoint = "/api/admin/send";
-      body = {
-        token: payload.token,
-        orderIds: payload.orderIds,
-        message: payload.message
-      };
-      break;
-
-    default:
-      throw new Error("ไม่พบคำสั่งที่ร้องขอ");
-  }
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify(body)
-  });
-
-  const result = await response.json();
-
-  if (!response.ok || result.success === false) {
-    throw new Error(result.message || "ทำรายการไม่สำเร็จ");
-  }
-
-  return result;
+  const response = await fetch(WEB_APP_URL, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(payload) });
+  return await response.json();
 }
-
-
-// ===== ฟังก์ชันเชื่อมต่อบัญชี LINE ของลูกค้า =====
 async function linkLineAccount() {
-  const btn = document.getElementById("lineLinkBtn");
   const status = document.getElementById("lineLinkStatus");
-
-  if (!btn || !status) return;
-
-  // เริ่มจากเปิดผ่าน LIFF URL ก่อน เพื่อให้ LINE เปิดแอป/LIFF browser ตามเส้นทางที่ถูกต้อง
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("lineConnect") !== "1") {
-    status.textContent = "กำลังเปิดหน้าสำหรับเชื่อมต่อ LINE...";
-    window.location.href = "https://liff.line.me/" + LIFF_ID + "?lineConnect=1";
-    return;
-  }
-
-  btn.disabled = true;
-  status.textContent = "กำลังเชื่อมต่อ LINE...";
-
+  const btn = document.getElementById("lineLinkBtn");
   try {
-    if (!window.liff) {
-      throw new Error("ไม่สามารถโหลด LINE SDK ได้ค่ะ กรุณาลองใหม่อีกครั้ง");
-    }
-
-    // ให้ LIFF จัดการการเข้าสู่ระบบอัตโนมัติใน LIFF browser
-    // และเปิดขั้นตอน login อัตโนมัติเมื่อเข้าจากเบราว์เซอร์ภายนอก
-    await liff.init({
-      liffId: LIFF_ID,
-      withLoginOnExternalBrowser: true
-    });
-
-    if (!liff.isLoggedIn()) {
-      throw new Error("ยังเข้าสู่ระบบ LINE ไม่สำเร็จค่ะ กรุณาเปิดลิงก์นี้ผ่านแอป LINE แล้วลองอีกครั้ง");
-    }
-
-    const phone = prompt("กรุณากรอกเบอร์โทรศัพท์ที่ใช้สั่งซื้อค่ะ");
-
-    if (!phone || !phone.trim()) {
-      status.textContent = "ยกเลิกการเชื่อมต่อค่ะ";
-      return;
-    }
-
+    btn.disabled = true; status.textContent = "กำลังเชื่อมต่อ LINE...";
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const phone = prompt("กรุณากรอกเบอร์โทรศัพท์ที่ใช้สั่งซื้อ (เช่น 08xxxxxxxx)");
+    if (!phone) { status.textContent = "ยกเลิกการเชื่อมต่อแล้ว"; return; }
     const idToken = liff.getIDToken();
-
-    if (!idToken) {
-      throw new Error(
-        "ไม่สามารถยืนยันบัญชี LINE ได้ กรุณาตรวจสอบการเปิดใช้ OpenID ใน LINE Developers"
-      );
-    }
-
-    status.textContent = "กำลังตรวจสอบข้อมูลค่ะ...";
-
-    const result = await linePost({
-      action: "linkAccount",
-      phone: phone.trim(),
-      idToken: idToken
-    });
-
-    status.textContent = result.message || "เชื่อมต่อ LINE สำเร็จแล้วค่ะ 🩷";
-
-    // ลบพารามิเตอร์เริ่มเชื่อมต่อออก เพื่อไม่ให้เริ่มกระบวนการซ้ำเมื่อรีเฟรชหน้า
-    params.delete("lineConnect");
-    const cleanUrl = window.location.pathname +
-      (params.toString() ? "?" + params.toString() : "") +
-      window.location.hash;
-    window.history.replaceState({}, document.title, cleanUrl);
-
-  } catch (error) {
-    console.error("LINE linking error:", error);
-    status.textContent = error.message || "เชื่อมต่อ LINE ไม่สำเร็จค่ะ";
-  } finally {
-    btn.disabled = false;
-  }
+    if (!idToken) throw new Error("ไม่สามารถยืนยันบัญชี LINE ได้ กรุณาเปิดผ่าน LINE อีกครั้ง");
+    const result = await linePost({ action:"linkAccount", phone, idToken });
+    if (!result.success) throw new Error(result.message || "เชื่อมต่อไม่สำเร็จ");
+    status.textContent = "เชื่อมต่อ LINE เรียบร้อยแล้วค่ะ หากมีหลายออเดอร์ที่ใช้เบอร์นี้ ระบบจะเชื่อมให้ทั้งหมด";
+  } catch (e) { status.textContent = e.message || "เกิดข้อผิดพลาด กรุณาลองใหม่"; }
+  finally { btn.disabled = false; }
 }
-
 function toggleAdminPanel(){ const p=document.getElementById('adminPanel'); p.hidden=!p.hidden; }
-
 async function adminLogin(){
   const password=document.getElementById('adminPassword').value;
   const status=document.getElementById('adminStatus');
-  try {
-    const r=await linePost({action:'adminLogin',password});
-    if(!r.success) throw new Error(r.message||'เข้าสู่ระบบไม่สำเร็จ');
-    adminSession=r.token;
-    sessionStorage.setItem('nhomtuayAdminSession',adminSession);
-    document.getElementById('adminLoginBox').hidden=true;
-    document.getElementById('adminWorkBox').hidden=false;
-    await loadAdminOrders();
-  }
-  catch(e){
-    status.textContent=e.message;
-  }
+  try { const r=await linePost({action:'adminLogin',password}); if(!r.success) throw new Error(r.message||'เข้าสู่ระบบไม่สำเร็จ'); adminSession=r.token; sessionStorage.setItem('nhomtuayAdminSession',adminSession); document.getElementById('adminLoginBox').hidden=true; document.getElementById('adminWorkBox').hidden=false; await loadAdminOrders(); }
+  catch(e){ status.textContent=e.message; }
 }
-
 async function loadAdminOrders(){
-  const box=document.getElementById('adminOrders');
-  box.textContent='กำลังโหลด...';
-  try {
-    const r=await linePost({action:'adminListOrders',token:adminSession});
-    if(!r.success) throw new Error(r.message||'โหลดรายการไม่สำเร็จ');
-    adminOrderCache=r.data||[];
-    renderAdminOrders();
-  }
-  catch(e){
-    box.textContent=e.message;
-    if(/session|เข้าสู่ระบบ/i.test(e.message)) adminLogout();
-  }
+  const box=document.getElementById('adminOrders'); box.textContent='กำลังโหลด...';
+  try { const r=await linePost({action:'adminListOrders',token:adminSession}); if(!r.success) throw new Error(r.message||'โหลดรายการไม่สำเร็จ'); adminOrderCache=r.data||[]; renderAdminOrders(); }
+  catch(e){ box.textContent=e.message; if(/session|เข้าสู่ระบบ/i.test(e.message)) adminLogout(); }
 }
-
 function renderAdminOrders(){
   const q=(document.getElementById('adminFilter').value||'').toLowerCase();
   const rows=adminOrderCache.filter(x=>(String(x.orderid)+String(x.phone)+String(x.account)).toLowerCase().includes(q));
-  const box=document.getElementById('adminOrders');
-  box.replaceChildren();
-
-  if(!rows.length){
-    box.textContent='ไม่พบรายการ';
-    return;
-  }
-
-  rows.forEach(x=>{
-    const label=document.createElement('label');
-    label.style.cssText='display:flex;gap:8px;padding:9px;border-bottom:1px solid #f0dbdf;align-items:flex-start;';
-    const cb=document.createElement('input');
-    cb.type='checkbox';
-    cb.value=x.orderid;
-    cb.disabled=!x.lineLinked;
-    cb.className='admin-order-check';
-    cb.addEventListener('change',updateAdminPreview);
-    const t=document.createElement('span');
-    t.textContent=`${x.orderid} · ${x.account} · ${x.status} · ${x.lineLinked?'เชื่อม LINE แล้ว':'ยังไม่เชื่อม LINE'}${x.notified?' · เคยแจ้งแล้ว':''}`;
-    label.append(cb,t);
-    box.append(label);
-  });
+  const box=document.getElementById('adminOrders'); box.replaceChildren();
+  if(!rows.length){box.textContent='ไม่พบรายการ';return;}
+  rows.forEach(x=>{const label=document.createElement('label'); label.style.cssText='display:flex;gap:8px;padding:9px;border-bottom:1px solid #f0dbdf;align-items:flex-start;'; const cb=document.createElement('input');cb.type='checkbox';cb.value=x.orderid;cb.disabled=!x.lineLinked;cb.className='admin-order-check';cb.addEventListener('change',updateAdminPreview); const t=document.createElement('span');t.textContent=`${x.orderid} · ${x.account} · ${x.status} · ${x.lineLinked?'เชื่อม LINE แล้ว':'ยังไม่เชื่อม LINE'}${x.notified?' · เคยแจ้งแล้ว':''}`; label.append(cb,t);box.append(label);});
 }
-
-document.addEventListener('input',e=>{
-  if(e.target.id==='adminFilter')renderAdminOrders();
-});
-
+document.addEventListener('input',e=>{if(e.target.id==='adminFilter')renderAdminOrders();});
 const DEFAULT_LINE_TEMPLATES = {
   arrived: 'สวัสดีค่ะ 🩷\nอัปเดตคำสั่งซื้อ #{orderid}\nสถานะ: {status}\nรอบขนส่ง: {batch}\nขอบคุณที่รอคอยนะคะ',
   packed: 'สวัสดีค่ะ 🩷\nออเดอร์ #{orderid} แพ็กสินค้าเรียบร้อยแล้วค่ะ\nสถานะ: {status}\nสามารถติดตามความคืบหน้าได้ที่หน้า Tracking นะคะ',
@@ -1704,31 +1462,24 @@ const DEFAULT_LINE_TEMPLATES = {
   delay: 'สวัสดีค่ะ 🩷\nขอแจ้งอัปเดตคำสั่งซื้อ #{orderid}\nสถานะปัจจุบัน: {status}\nทางร้านกำลังติดตามสินค้าให้อย่างใกล้ชิด ต้องขออภัยที่ให้รอนะคะ',
   custom: ''
 };
-
 function selectedAdminOrders(){
   const ids=[...document.querySelectorAll('.admin-order-check:checked')].map(x=>x.value);
   return adminOrderCache.filter(x=>ids.includes(String(x.orderid)));
 }
-
 function applyAdminTemplate(){
   const key=document.getElementById('adminTemplate').value;
   const saved=JSON.parse(localStorage.getItem('nhomtuayLineTemplates')||'{}');
   document.getElementById('adminMessage').value=saved[key]||DEFAULT_LINE_TEMPLATES[key]||'';
   updateAdminPreview();
 }
-
 function saveAdminTemplate(){
   const key=document.getElementById('adminTemplate').value;
-  if(key==='custom'){
-    alert('กรุณาเลือก Template ที่ต้องการบันทึกแทน หรือเลือกข้อความสำเร็จรูปช่องอื่นค่ะ');
-    return;
-  }
+  if(key==='custom'){alert('กรุณาเลือก Template ที่ต้องการบันทึกแทน หรือเลือกข้อความสำเร็จรูปช่องอื่นค่ะ');return;}
   const saved=JSON.parse(localStorage.getItem('nhomtuayLineTemplates')||'{}');
   saved[key]=document.getElementById('adminMessage').value;
   localStorage.setItem('nhomtuayLineTemplates',JSON.stringify(saved));
   document.getElementById('adminStatus').textContent='บันทึกข้อความสำเร็จรูปไว้ในเบราว์เซอร์นี้แล้วค่ะ';
 }
-
 function makeAdminPreview(template, orders){
   if(!orders.length)return template+'\n\n(เลือกออเดอร์เพื่อดูข้อมูลตัวอย่าง)';
   const fields=['orderid','account','order','status','tracking','batch'];
@@ -1739,60 +1490,23 @@ function makeAdminPreview(template, orders){
   });
   return template;
 }
-
 function updateAdminPreview(){
   const template=document.getElementById('adminMessage').value;
   document.getElementById('adminPreview').textContent=makeAdminPreview(template,selectedAdminOrders());
 }
-
 async function sendAdminLine(){
   const ids=[...document.querySelectorAll('.admin-order-check:checked')].map(x=>x.value);
   const message=document.getElementById('adminMessage').value.trim();
   const status=document.getElementById('adminStatus');
-
-  if(!ids.length){
-    status.textContent='กรุณาเลือกรายการที่ต้องการส่ง';
-    return;
-  }
-
-  if(!message){
-    status.textContent='กรุณาเลือกหรือพิมพ์ข้อความก่อนส่ง';
-    return;
-  }
-
+  if(!ids.length){status.textContent='กรุณาเลือกรายการที่ต้องการส่ง';return;}
+  if(!message){status.textContent='กรุณาเลือกหรือพิมพ์ข้อความก่อนส่ง';return;}
   updateAdminPreview();
-
-  if(!confirm('ตรวจสอบตัวอย่างข้อความแล้ว ยืนยันส่ง LINE ให้ '+ids.length+' ออเดอร์ที่เลือกหรือไม่? ระบบจะรวมออเดอร์ของ LINE บัญชีเดียวกันเป็นข้อความเดียว')){
-    return;
-  }
-
+  if(!confirm('ตรวจสอบตัวอย่างข้อความแล้ว ยืนยันส่ง LINE ให้ '+ids.length+' ออเดอร์ที่เลือกหรือไม่? ระบบจะรวมออเดอร์ของ LINE บัญชีเดียวกันเป็นข้อความเดียว'))return;
   status.textContent='กำลังส่งข้อความ...';
-
-  try{
-    const r=await linePost({
-      action:'adminSend',
-      token:adminSession,
-      orderIds:ids,
-      message
-    });
-
-    if(!r.success)throw new Error(r.message||'ส่งไม่สำเร็จ');
-
-    status.textContent='ส่งสำเร็จ '+r.sent+' บัญชี LINE';
-    await loadAdminOrders();
-  }
-  catch(e){
-    status.textContent=e.message;
-  }
+  try{const r=await linePost({action:'adminSend',token:adminSession,orderIds:ids,message});if(!r.success)throw new Error(r.message||'ส่งไม่สำเร็จ');status.textContent='ส่งสำเร็จ '+r.sent+' บัญชี LINE';await loadAdminOrders();}
+  catch(e){status.textContent=e.message;}
 }
-
-function adminLogout(){
-  adminSession='';
-  sessionStorage.removeItem('nhomtuayAdminSession');
-  document.getElementById('adminLoginBox').hidden=false;
-  document.getElementById('adminWorkBox').hidden=true;
-  document.getElementById('adminPassword').value='';
-}
+function adminLogout(){adminSession='';sessionStorage.removeItem('nhomtuayAdminSession');document.getElementById('adminLoginBox').hidden=false;document.getElementById('adminWorkBox').hidden=true;document.getElementById('adminPassword').value='';}
 
 </script>
 </body>
